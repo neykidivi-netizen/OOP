@@ -10,7 +10,7 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>MySetLib</module>
-        <module>MySetDemo</module>
+        <module>Lists</module>
+        <module>Demonstrate</module>
     </modules>
 </project>
