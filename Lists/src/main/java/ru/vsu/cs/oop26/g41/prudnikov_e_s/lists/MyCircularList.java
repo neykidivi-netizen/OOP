@@ -1,11 +1,30 @@
 package ru.vsu.cs.oop26.g41.prudnikov_e_s.lists;
 
-import java.util.Objects;
+import java.util.*;
 
-public class MyCircularList<T> {
+public class MyCircularList<T> implements Iterable<T> {
     private MyCircularList.Node<T> head = null;
-    private MyCircularList.Node<T> tail = null;
     private int size = 0;
+
+    @Override
+    public Iterator<T> iterator() {
+        return new Iterator<>() {
+            private Node<T> cur = head;
+            private int count = 0;
+
+            public boolean hasNext() {
+                return count < size;   // кольцо обходим ровно size раз
+            }
+
+            public T next() {
+                if (!hasNext()) throw new NoSuchElementException();
+                T v = cur.value;
+                cur = cur.next;
+                count++;
+                return v;
+            }
+        };
+    }
 
     private static class Node<E> {
         private E value;
@@ -25,19 +44,24 @@ public class MyCircularList<T> {
         return size == 0;
     }
 
+    private Node<T> getTail() {
+        if (head == null || head.prev == null) {
+            throw new NullPointerException("List is empty");
+        }
+        return head.prev;
+    }
+
     public void addLast(T value) {
         MyCircularList.Node<T> node = new MyCircularList.Node<>(value);
         if (isEmpty()) {
             head = node;
-            tail = node;
-            head.prev = tail;
-            tail.next = head;
+            head.next = head;
+            head.prev = head;
         } else {
-            tail.next = node;
-            node.prev = tail;
+            head.prev.next = node;
+            node.prev = head.prev;
+            head.prev = node;
             node.next = head;
-            tail = node;
-            head.prev = tail;
         }
         size++;
     }
@@ -46,15 +70,14 @@ public class MyCircularList<T> {
         MyCircularList.Node<T> node = new MyCircularList.Node<>(value);
         if (isEmpty()) {
             head = node;
-            tail = node;
-            head.prev = tail;
-            tail.next = head;
+            head.next = head;
+            head.prev = head;
         } else {
+            node.prev = head.prev;
+            head.prev.next = node;
             head.prev = node;
             node.next = head;
-            node.prev = tail;
             head = node;
-            tail.next = head;
         }
         size++;
     }
@@ -62,12 +85,11 @@ public class MyCircularList<T> {
     public void removeFirst() {
         if (isEmpty() || size == 1) {
             head = null;
-            tail = null;
             size = 0;
         } else {
             head = head.next;
-            head.prev = tail;
-            tail.next = head;
+            head.prev = getTail().prev;
+            getTail().next = head;
             size--;
         }
     }
@@ -75,62 +97,68 @@ public class MyCircularList<T> {
     public void removeLast() {
         if (isEmpty() || size == 1) {
             head = null;
-            tail = null;
             size = 0;
         } else {
-            tail = tail.prev;
-            tail.next = head;
-            head.prev = tail;
+            getTail().prev.next = head;
+            head.prev = getTail().prev;
             size--;
         }
     }
 
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder();
-        MyCircularList.Node<T> cur = head;
-        sb.append("[");
-        for (int i = 0; i < size; i++) {
-            if (i == size - 1) {
-                sb.append(cur.value);
-            } else {
-                sb.append(cur.value + ", ");
-            }
-            cur = cur.next;
+    public void moveHead(int steps) {
+        if (size <= 1 || steps == 0) {
+            return;
         }
-        sb.append("]");
-        return sb.toString();
-    }
-    public String toStringCount(int countsize) {
-        StringBuilder sb = new StringBuilder();
-        MyCircularList.Node<T> cur = head;
-        sb.append("[");
-        for (int i = 0; i < countsize; i++) {
-            if (i == countsize - 1) {
-                sb.append(cur.value + " ");
-            } else {
-                sb.append(cur.value + ", ");
+        if (steps > 0) {
+            for (int i = 0; i < steps; i++) {
+                head = head.next;
             }
-            cur = cur.next;
+        } else {
+            for (int i = 0; i > steps; i--) {
+                head = head.prev;
+            }
         }
-        sb.append("]");
-        return sb.toString();
     }
-    public String rotate(){
-        StringBuilder sb = new StringBuilder();
-        MyCircularList.Node<T> cur = tail;
-        sb.append("[");
+
+    public void reverse() {
+        if (size <= 1) {
+            return;
+        }
+
+        MyCircularList.Node<T> cur = head;
         for (int i = 0; i < size; i++) {
-            if (i == size - 1) {
-                sb.append(cur.value);
-            } else {
-                sb.append(cur.value + ", ");
-            }
+            MyCircularList.Node<T> temp = cur.next;
+            cur.next = cur.prev;
+            cur.prev = temp;
+
             cur = cur.prev;
         }
-        sb.append("]");
-        return sb.toString();
+        head = head.next;
     }
+
+    public List<T> toList() {
+        List<T> result = new ArrayList<>(size);
+        Node<T> cur = head;
+        for (int i = 0; i < size; i++) {
+            result.add(cur.value);
+            cur = cur.next;
+        }
+        return result;
+    }
+
+    public List<T> toListCount(int countsize) {
+        if (isEmpty() && countsize > 0) {
+            throw new NoSuchElementException("List is empty");
+        }
+        List<T> result = new ArrayList<>();
+        Node<T> cur = head;
+        for (int i = 0; i < countsize; i++) {
+            result.add(cur.value);
+            cur = cur.next;
+        }
+        return result;
+    }
+
     private MyCircularList.Node<T> getNode(int index) {
         IndexOutOfBoundsException ex = new IndexOutOfBoundsException();
         if (index < 0 || index >= size) {
@@ -143,7 +171,7 @@ public class MyCircularList<T> {
             }
             return cur;
         } else {
-            MyCircularList.Node<T> cur = tail;
+            MyCircularList.Node<T> cur = head.prev;
             for (int i = size - 1; i > index; i--) {
                 cur = cur.prev;
             }
@@ -171,7 +199,6 @@ public class MyCircularList<T> {
             cur.next.prev = cur.prev;
             size--;
         }
-
     }
 
     public int indexOf(T value) {
@@ -190,11 +217,10 @@ public class MyCircularList<T> {
         return indexOf(value) >= 0;
     }
 
-    public void clear(){
+    public void clear() {
         size = 0;
         head = null;
-        tail = null;
     }
 
-}
 
+}
