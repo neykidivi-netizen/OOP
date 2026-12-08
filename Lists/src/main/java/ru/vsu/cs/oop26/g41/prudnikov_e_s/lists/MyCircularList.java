@@ -138,23 +138,20 @@ public class MyCircularList<T> implements Iterable<T> {
 
     public List<T> toList() {
         List<T> result = new ArrayList<>(size);
-        Node<T> cur = head;
-        for (int i = 0; i < size; i++) {
-            result.add(cur.value);
-            cur = cur.next;
+        for (T value : this) {
+            result.add(value);
         }
         return result;
     }
 
     public List<T> toListCount(int countsize) {
-        if (isEmpty() && countsize > 0) {
-            throw new NoSuchElementException("List is empty");
-        }
         List<T> result = new ArrayList<>();
-        Node<T> cur = head;
+        Iterator<T> it = iterator();
         for (int i = 0; i < countsize; i++) {
-            result.add(cur.value);
-            cur = cur.next;
+            if (!it.hasNext()) {
+                it = iterator();
+            }
+            result.add(it.next());
         }
         return result;
     }
