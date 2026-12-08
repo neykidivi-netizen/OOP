@@ -1,11 +1,29 @@
 package ru.vsu.cs.oop26.g41.prudnikov_e_s.lists;
 
-import java.util.Objects;
+import java.util.*;
 
-public class MyDoublyLinkedList<T> {
+public class MyDoublyLinkedList<T> implements Iterable<T>{
     private Node<T> head = null;
     private Node<T> tail = null;
     private int size = 0;
+
+    @Override
+    public Iterator<T> iterator() {
+        return new Iterator<>() {
+            private Node<T> cur = head;
+
+            public boolean hasNext() {
+                return cur != null;
+            }
+
+            public T next() {
+                if (!hasNext()) throw new NoSuchElementException();
+                T v = cur.value;
+                cur = cur.next;
+                return v;
+            }
+        };
+    }
 
     private static class Node<E> {
         private E value;
@@ -75,37 +93,24 @@ public class MyDoublyLinkedList<T> {
         }
     }
 
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder();
-        Node<T> cur = head;
-        sb.append("[");
-        while (cur != null) {
-            if (cur.next == null) {
-                sb.append(cur.value);
-            } else {
-                sb.append(cur.value + ", ");
-            }
-            cur = cur.next;
+    public List<T> toList() {
+        List<T> result = new ArrayList<>(size);
+        for (T value : this) {
+            result.add(value);
         }
-        sb.append("]");
-        return sb.toString();
+        return result;
     }
 
-    public String toStringReverse() {
-        StringBuilder sb = new StringBuilder();
-        Node<T> cur = tail;
-        sb.append("[");
-        while (cur != null) {
-            if (cur.prev == null) {
-                sb.append(cur.value);
-            } else {
-                sb.append(cur.value + ", ");
+    public List<T> toListCount(int countsize) {
+        List<T> result = new ArrayList<>();
+        Iterator<T> it = iterator();
+        for (int i = 0; i < countsize; i++) {
+            if (!it.hasNext()) {
+                it = iterator();
             }
-            cur = cur.prev;
+            result.add(it.next());
         }
-        sb.append("]");
-        return sb.toString();
+        return result;
     }
 
     private Node<T> getNode(int index) {
